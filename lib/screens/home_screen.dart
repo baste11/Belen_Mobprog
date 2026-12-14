@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../constants.dart';
 import 'newsfeed_screen.dart';
-import '../widgets/notification.dart';
+import 'notification_screen.dart';
+import 'profile_screen.dart';
+import 'friends_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -14,39 +16,50 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
-  // Enhancement 2: the AppBar title changes with the selected tab.
+  static const int _profileIndex = 3;
+
+  // Dynamic AppBar title (from Lab 2A). The Profile tab has no AppBar.
   static const List<String> _titles = <String>[
     appName,
     'Friends',
     'Notifications',
-    'Menu',
+    '',
   ];
 
   static const List<Widget> _pages = <Widget>[
     NewsFeedScreen(),
-    Center(child: Text('Friends')),
+   FriendsScreen(),
     NotificationScreen(),
-    Center(child: Text('Menu')),
+    ProfileScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final isProfile = _selectedIndex == _profileIndex;
+
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          _titles[_selectedIndex],
-          style: TextStyle(
-            color: AppColors.facebookBlue,
-            fontSize: 28.sp,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
+      // No AppBar on the Profile tab, so the name is not shown twice.
+      appBar: isProfile
+          ? null
+          : AppBar(
+              backgroundColor: Colors.white,
+              elevation: 0,
+              scrolledUnderElevation: 0,
+              title: Text(
+                _titles[_selectedIndex],
+                style: TextStyle(
+                  color: AppColors.facebookBlue,
+                  fontSize: 28.sp,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+      // SafeArea keeps the cover photo below the phone's status bar.
+      body: SafeArea(
+        top: isProfile,
+        bottom: false,
+        child: IndexedStack(index: _selectedIndex, children: _pages),
       ),
-      body: IndexedStack(index: _selectedIndex, children: _pages),
-      // Enhancement 3: more BottomNavigationBarItems.
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         backgroundColor: Colors.white,
@@ -61,11 +74,9 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.notifications),
             label: 'Notifications',
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.menu), label: 'Menu'),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),
     );
-        
   }
-    
-  }
+}
